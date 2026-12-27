@@ -182,6 +182,7 @@ a { color: inherit; }
 }
 .goggle-face { font: 700 19px/1 var(--font-mono); letter-spacing: .02em; text-shadow: 0 0 10px rgba(127, 245, 210, .7); white-space: pre; }
 .goggle-cap { font: 600 9px/1 var(--font-mono); letter-spacing: .08em; opacity: .78; white-space: nowrap; }
+.goggle-cap:empty { display: none; }
 .goggle.blink .goggle-face { animation: ledblink .42s steps(2, end); }
 @keyframes ledblink { 0% { opacity: .15; } 35% { opacity: 1; } 55% { opacity: .25; } 100% { opacity: 1; } }
 
