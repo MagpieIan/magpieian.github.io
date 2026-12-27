@@ -429,6 +429,27 @@ body.is-locked { overflow: hidden; }
 .lock-card.shake { animation: lockshake .38s ease; }
 @keyframes lockshake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 
+/* ---------- 트윗 사진 · 갤러리 · 라이트박스 ---------- */
+.tmedia { margin-top: 8px; display: grid; gap: 6px; }
+.tmedia.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tphoto { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel-2); cursor: pointer; }
+.tphoto img { display: block; width: 100%; max-height: 360px; object-fit: cover; }
+.tmedia.grid .tphoto img { height: 150px; max-height: 150px; }
+.vbadge { position: absolute; right: 7px; bottom: 7px; padding: 2px 7px; border-radius: 999px; background: rgba(7, 8, 20, .82); color: var(--bot); border: 1px solid var(--bot-line); font: 600 11px/1.4 var(--font-mono); }
+.gal-note { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--panel); color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+.gal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 480px) { .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gal-tile { position: relative; aspect-ratio: 1 / 1; padding: 0; border-radius: 12px; overflow: hidden; background: var(--panel-2); border: 1.5px solid var(--bot-line); cursor: pointer; }
+.gal-tile.is-m { border-color: var(--cream-line); }
+.gal-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gal-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 7px; background: linear-gradient(transparent, rgba(7, 8, 20, .85)); color: #fff; font: 500 11px/1.3 var(--font-mono); text-align: left; }
+.lb { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: rgba(4, 6, 14, .92); }
+.lb img { max-width: 100%; max-height: 70vh; border-radius: 12px; border: 1px solid var(--line); background: #000; }
+.lb-meta { max-width: 560px; width: 100%; text-align: center; color: #f2f5ff; font-size: 14px; line-height: 1.5; }
+.lb-cap { margin: 0 0 8px; white-space: pre-wrap; word-break: break-word; }
+.lb-actions { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.lb-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--bot-line); background: var(--bot-bg); color: var(--bot-text); font: 600 13px/1 var(--font-read); text-decoration: none; cursor: pointer; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
@@ -487,6 +508,7 @@ body.is-locked { overflow: hidden; }
     <button class="tab" type="button" role="tab" data-view="ssul" aria-selected="false" aria-label="썰과 트윗">썰·트윗<span class="tcount" id="tabSsulCount"></span></button>
     <button class="tab" type="button" role="tab" data-view="search" aria-selected="false" aria-label="검색">검색<span class="tcount" id="tabSearchCount">전체</span></button>
     <button class="tab" type="button" role="tab" data-view="bm" aria-selected="false" aria-label="북마크">북마크<span class="tcount" id="tabBmCount"></span></button>
+    <button class="tab" type="button" role="tab" data-view="gal" aria-selected="false" aria-label="갤러리">갤러리<span class="tcount" id="tabGalCount"></span></button>
   </div>
 </nav>
 
@@ -534,14 +556,37 @@ body.is-locked { overflow: hidden; }
     <p class="smeta" id="bmMeta"></p>
     <div class="list" id="bmList"></div>
   </section>
+
+  <section class="view" id="view-gal" role="tabpanel" aria-label="갤러리" hidden>
+    <p class="gal-note">암호화되어 보관된 트윗 사진·영상 미리보기예요. 폰에서 새 사진을 직접 올리는 기능은 피클 미니앱에서 사용할 수 있어요.</p>
+    <div class="chips" id="galChips" role="group" aria-label="갤러리 필터">
+      <button class="chip is-on" type="button" data-gal="all">전체</button>
+      <button class="chip" type="button" data-gal="m">까치</button>
+      <button class="chip" type="button" data-gal="b">현현</button>
+    </div>
+    <p class="smeta" id="galMeta"></p>
+    <div class="gal-grid" id="galGrid"></div>
+  </section>
 </main>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
+  <img id="lbImg" alt="">
+  <div class="lb-meta">
+    <p class="lb-cap" id="lbCap"></p>
+    <div class="lb-actions">
+      <a class="lb-btn" id="lbOrig" href="#" target="_blank" rel="noopener noreferrer">X 원문 ↗</a>
+      <button class="lb-btn" id="lbClose" type="button">닫기</button>
+    </div>
+  </div>
 </div>
 
 <script>
 (function () {
   'use strict';
 
-  var ENC_URL = './data.enc.json?v=3c72f998';
+  var ENC_URL = './data.enc.json?v=2ca33c78';
+  var MEDIA_URLS = {};
 
   var DATA = null, VIEW = null, META = null, ITEMS = null, DAYS = null, BOT = null, ME = null;
   var FACE = ['^^', 'o <', 'ㅠ ㅠ', 'OK', '♥'];
@@ -716,10 +761,49 @@ body.is-locked { overflow: hidden; }
       return host + '/' + path;
     } catch (e) { return u; }
   }
+  function openLb(src, cap, origUrl) {
+    var lb = $('lb'), img = $('lbImg'), capEl = $('lbCap'), orig = $('lbOrig');
+    if (!lb || !src) return;
+    img.src = src;
+    capEl.textContent = cap || '';
+    if (origUrl) { orig.href = origUrl; orig.hidden = false; } else { orig.hidden = true; }
+    lb.hidden = false;
+  }
+  function closeLb() {
+    var lb = $('lb');
+    if (lb) lb.hidden = true;
+  }
+  $('lbClose').addEventListener('click', closeLb);
+  $('lb').addEventListener('click', function (ev) { if (ev.target === $('lb')) closeLb(); });
+
   function appendBody(parent, it) {
     if (it.x && it.x.trim()) parent.append(h('p', { class: 'txt', text: it.x }));
-    var ml = mediaLabel(it);
-    if (ml) parent.append(h('div', { class: 'att' }, ml));
+    var imgs = it.im || [];
+    var rendered = 0;
+    if (imgs.length) {
+      var box = h('div', { class: 'tmedia' + (imgs.length > 1 ? ' grid' : '') });
+      for (var m = 0; m < imgs.length; m++) {
+        (function (path, mdCode) {
+          var url = MEDIA_URLS[path];
+          if (!url) return;
+          rendered++;
+          var isVid = mdCode && String(mdCode).slice(0, 2) === 'v:';
+          var sec = isVid ? parseInt(String(mdCode).slice(2), 10) : 0;
+          var btn = h('button', { class: 'tphoto', type: 'button', 'aria-label': '사진 크게 보기' });
+          btn.append(h('img', { src: url, alt: it.t.slice(0, 10) + ' 첨부 이미지', loading: 'lazy' }));
+          if (isVid) btn.append(h('span', { class: 'vbadge' }, sec ? '▶ ' + sec + '초' : '▶'));
+          btn.addEventListener('click', function () {
+            openLb(url, (it.t ? it.t.slice(0, 16) + '\n' : '') + (it.x || ''), 'https://x.com/' + handleOf(it) + '/status/' + it.i);
+          });
+          box.append(btn);
+        })(imgs[m], (it.md || [])[m]);
+      }
+      if (rendered) parent.append(box);
+    }
+    if (!rendered) {
+      var ml = mediaLabel(it);
+      if (ml) parent.append(h('div', { class: 'att' }, ml));
+    }
     if (it.q) {
       var qb = h('blockquote', { class: 'quote' });
       qb.append(h('div', { class: 'qhead' }, '↪ ' + L('quoteBy', { who: quoteWho(it.q) }) + (it.q.t ? ' · ' + it.q.t.slice(5).replace('-', '.') : '')));
@@ -1135,8 +1219,69 @@ body.is-locked { overflow: hidden; }
     return card;
   }
 
+  /* ---------- 갤러리 ---------- */
+  var galFilter = 'all';
+  function getGalItems() {
+    var out = [];
+    for (var i = ITEMS.length - 1; i >= 0; i--) {
+      var it = ITEMS[i];
+      if (!it.im || !it.im.length) continue;
+      if (galFilter !== 'all' && it.a !== galFilter) continue;
+      for (var j = 0; j < it.im.length; j++) {
+        var url = MEDIA_URLS[it.im[j]];
+        if (!url) continue;
+        var mdCode = (it.md || [])[j];
+        var isVid = mdCode && String(mdCode).slice(0, 2) === 'v:';
+        var sec = isVid ? parseInt(String(mdCode).slice(2), 10) : 0;
+        out.push({ it: it, url: url, isVid: isVid, sec: sec });
+      }
+    }
+    return out;
+  }
+  function updateGalTabCount() {
+    var el = $('tabGalCount');
+    if (!el) return;
+    var n = 0;
+    for (var i = 0; i < ITEMS.length; i++) {
+      var imgs = ITEMS[i].im || [];
+      for (var j = 0; j < imgs.length; j++) if (MEDIA_URLS[imgs[j]]) n++;
+    }
+    el.textContent = n ? String(n) : '0';
+  }
+  function renderGal() {
+    var grid = $('galGrid'), meta = $('galMeta');
+    if (!grid) return;
+    var rows = getGalItems();
+    meta.textContent = '트윗 사진·미리보기 ' + rows.length + '장';
+    grid.textContent = '';
+    if (!rows.length) { grid.append(h('p', { class: 'empty' }, '표시할 사진이 없어.')); return; }
+    for (var i = 0; i < rows.length; i++) {
+      (function (r) {
+        var tile = h('button', { class: 'gal-tile' + (r.it.a === 'm' ? ' is-m' : ''), type: 'button', 'aria-label': r.it.t.slice(0, 10) + ' 사진 크게 보기' });
+        tile.append(h('img', { src: r.url, alt: r.it.t.slice(0, 10), loading: 'lazy' }));
+        if (r.isVid) tile.append(h('span', { class: 'vbadge' }, r.sec ? '▶ ' + r.sec + '초' : '▶'));
+        tile.append(h('span', { class: 'gal-cap' }, r.it.t.slice(5, 10).replace('-', '.')));
+        tile.addEventListener('click', function () {
+          openLb(r.url, (r.it.t ? r.it.t.slice(0, 16) + '\n' : '') + (r.it.x || ''), 'https://x.com/' + handleOf(r.it) + '/status/' + r.it.i);
+        });
+        grid.append(tile);
+      })(rows[i]);
+    }
+  }
+  var galChips = $('galChips');
+  if (galChips) {
+    galChips.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-gal]');
+      if (!btn) return;
+      galFilter = btn.dataset.gal;
+      var bs = galChips.querySelectorAll('button[data-gal]');
+      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('is-on', bs[i] === btn);
+      renderGal();
+    });
+  }
+
   /* ---------- 보기 전환 ---------- */
-  var VIEWS = ['chat', 'ssul', 'search', 'bm'];
+  var VIEWS = ['chat', 'ssul', 'search', 'bm', 'gal'];
   function setView(v, opts) {
     if (VIEWS.indexOf(v) < 0) v = 'chat';
     state.view = v;
@@ -1152,6 +1297,7 @@ body.is-locked { overflow: hidden; }
     else if (v === 'ssul') renderSsul(false);
     else if (v === 'search') renderSearch();
     else if (v === 'bm') renderBm();
+    else if (v === 'gal') renderGal();
     if (!opts || !opts.noScroll) scrollToTabs();
   }
 
@@ -1470,9 +1616,30 @@ body.is-locked { overflow: hidden; }
           baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
         );
       }).then(function (key) {
-        return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
-      }).then(function (buf) {
-        return JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf)));
+        return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct).then(function (buf) {
+          var envelope = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf)));
+          var mp = envelope && envelope.viewer && envelope.viewer.mediaPack;
+          if (!mp || !mp.url || !mp.index) return envelope;
+          unlockBtn.textContent = '사진 여는 중…';
+          return fetch(mp.url, { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) return envelope;
+            return r.arrayBuffer();
+          }).then(function (ab) {
+            if (!ab || ab.byteLength < 29) return envelope;
+            var u = new Uint8Array(ab);
+            return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12));
+          }).then(function (plainBuf) {
+            if (!plainBuf || plainBuf.byteLength === undefined) return envelope;
+            var bytes = new Uint8Array(plainBuf);
+            var keys = Object.keys(mp.index);
+            for (var i = 0; i < keys.length; i++) {
+              var k = keys[i], pair = mp.index[k];
+              var slice = bytes.slice(pair[0], pair[0] + pair[1]);
+              MEDIA_URLS[k] = URL.createObjectURL(new Blob([slice], { type: 'image/webp' }));
+            }
+            return envelope;
+          }).catch(function () { return envelope; });
+        });
       });
     });
   }
@@ -1490,6 +1657,7 @@ body.is-locked { overflow: hidden; }
     document.body.classList.remove('is-locked');
     showLockErr('');
     boot();
+    updateGalTabCount();
     window.scrollTo(0, 0);
   }
   lockForm.addEventListener('submit', function (ev) {
