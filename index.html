@@ -1466,7 +1466,7 @@ body.is-locked { overflow: hidden; }
     var rangeShort = mmdd(META.range[0]) + ' – ' + mmdd(META.range[1]);
     var rows = [
       [L('statsTotal'), String(c.total), L('statsTotalNote', { me: c.meMsgs, bot: c.botMsgs }), ''],
-      [L('statsChat'), String(c.botThreadMsgs), L('statsChatNote', { n: c.botThreads }), ''],
+      [L('statsChat'), String(c.botThreadMsgs), '', ''],
       [L('statsSsul'), String(c.ssul), L('statsSsulNote', { a: c.ssulStandalone, b: c.ssulSelfPosts }), ''],
       [L('statsBotTweets'), String(c.botTweets), L('statsBotTweetsNote', { a: c.botTweetPosts, b: c.botTweetReplies }), ''],
       [L('statsRange'), rangeShort, DAYS.length + '일', 'stat-range']
