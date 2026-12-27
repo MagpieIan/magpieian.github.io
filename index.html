@@ -589,7 +589,7 @@ body.is-locked { overflow: hidden; }
   var MEDIA_URLS = {};
 
   var DATA = null, VIEW = null, META = null, ITEMS = null, DAYS = null, BOT = null, ME = null;
-  var FACE = ['^^', 'o <', 'ㅠ ㅠ', 'OK', '♥'];
+  var FACE = ['^^', 'o <', 'ㅠ ㅠ', 'OK', '♥', 'ㅠ ㅜ', '!!', '!?', 'o O'];
   var SUGGEST = [];
   var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.8 6.3.83-4.6 4.48 1.16 6.28L12 17.2l-5.61 2.99 1.16-6.28-4.6-4.48 6.3-.83z"/></svg>';
   var SUN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -1486,7 +1486,11 @@ body.is-locked { overflow: hidden; }
     var hdrLine = $('hdrLine');
     hdrLine.textContent = '';
     hdrLine.append(VIEW.hdrPrefix || '', h('span', { class: 'mono' }, BOT.handle || ''), ' × ', h('span', { class: 'mono' }, ME.handle || ''));
-    if (VIEW.faces && VIEW.faces.length) FACE = VIEW.faces;
+    if (VIEW.faces && VIEW.faces.length) {
+      FACE = VIEW.faces.slice();
+      var extraFaces = ['ㅠ ㅜ', '!!', '!?', 'o O'];
+      for (var ef = 0; ef < extraFaces.length; ef++) if (FACE.indexOf(extraFaces[ef]) < 0) FACE.push(extraFaces[ef]);
+    }
     SUGGEST = VIEW.suggest || [];
     var kindText = { all: L('all'), s: L('ssul'), b: L('botTweet') };
     var kindChips = document.querySelectorAll('#ssulChips .chip');
