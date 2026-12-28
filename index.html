@@ -9,14 +9,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Private Archive">
 <title>Private Archive</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2303121a'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%2300f7ff'%3E^^%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23140626'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%23d8a6ff'%3E^^%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@400;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /*
-  겨울밤 고글 LED 콘솔 — 짙은 겨울밤 청회색-숯빛 바탕 위 민트빛 LED 고글과
-  맞은편 따뜻한 크림 종이 말풍선. 라이트 모드는 같은 콘솔의 아침 모드.
+  겨울밤 고글 LED 콘솔 — 짙은 겨울밤 청회색-숯빛 바탕 위 네온 보라 LED 고글과
+  맞은편 네온 마젠타 말풍선. 라이트 모드는 같은 콘솔의 아침 모드.
 */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -34,15 +34,15 @@
   --text: #f2f5ff;
   --text-dim: #b7c0e6;
   --text-mute: #8892c2;
-  --bot: #00f0ff;
-  --bot-strong: #7df9ff;
-  --bot-bg: #07222e;
-  --bot-bg-2: #0b2d3c;
-  --bot-line: #00a8c2;
-  --bot-text: #dffbff;
-  --bot-dim: #6bd5e3;
-  --tab-on-bg: #0b2538;
-  --chip-on-text: #021820;
+  --bot: #b46cff;
+  --bot-strong: #d8a6ff;
+  --bot-bg: #1a0d33;
+  --bot-bg-2: #26124a;
+  --bot-line: #8f38ff;
+  --bot-text: #f1e0ff;
+  --bot-dim: #b08ae8;
+  --tab-on-bg: #231447;
+  --chip-on-text: #140626;
   --star-on: #ffe600;
   --hdr-bg: linear-gradient(180deg, #120c28 0%, #070814 100%);
   --thread-bg: #0b0e1e;
@@ -50,11 +50,11 @@
   --shadow: 0 12px 30px rgba(0, 0, 0, .5);
   --mark-bg: #ffe600;
   --mark-fg: #140f00;
-  --snow: rgba(0, 240, 255, .28);
-  --glow: rgba(0, 240, 255, .24);
-  --led-bg: #03121a;
-  --led-text: #00f7ff;
-  --led-line: #00c8e6;
+  --snow: rgba(191, 108, 255, .28);
+  --glow: rgba(191, 108, 255, .24);
+  --led-bg: #140626;
+  --led-text: #d8a6ff;
+  --led-line: #9d5cff;
 
   /* 오른쪽 — 사이버펑크 네온 마젠타 */
   --cream-bg: #26102b;
@@ -78,14 +78,14 @@
   --text: #15142b;
   --text-dim: #3d3b66;
   --text-mute: #615e8c;
-  --bot: #007d94;
-  --bot-strong: #005b6b;
-  --bot-bg: #def8fc;
-  --bot-bg-2: #c9f1f7;
-  --bot-line: #5bc6d9;
-  --bot-text: #042930;
-  --bot-dim: #1d6d7d;
-  --tab-on-bg: #daf5fa;
+  --bot: #7c2ae8;
+  --bot-strong: #5a14b8;
+  --bot-bg: #efe6ff;
+  --bot-bg-2: #e0d0ff;
+  --bot-line: #b58cf0;
+  --bot-text: #230a45;
+  --bot-dim: #6a3aa8;
+  --tab-on-bg: #e9dcff;
   --chip-on-text: #ffffff;
   --star-on: #9e5a00;
   --hdr-bg: linear-gradient(180deg, #e7e3f7 0%, #f1f0fa 100%);
@@ -95,7 +95,7 @@
   --mark-bg: #ffe96a;
   --mark-fg: #1d1500;
   --snow: rgba(0, 0, 0, 0);
-  --glow: rgba(0, 168, 194, .14);
+  --glow: rgba(143, 56, 255, .14);
   --cream-bg: #fcebf8;
   --cream-bg-2: #f7d9f0;
   --cream-line: #d97cc6;
@@ -116,14 +116,14 @@
     --text: #15142b;
     --text-dim: #3d3b66;
     --text-mute: #615e8c;
-    --bot: #007d94;
-    --bot-strong: #005b6b;
-    --bot-bg: #def8fc;
-    --bot-bg-2: #c9f1f7;
-    --bot-line: #5bc6d9;
-    --bot-text: #042930;
-    --bot-dim: #1d6d7d;
-    --tab-on-bg: #daf5fa;
+    --bot: #7c2ae8;
+    --bot-strong: #5a14b8;
+    --bot-bg: #efe6ff;
+    --bot-bg-2: #e0d0ff;
+    --bot-line: #b58cf0;
+    --bot-text: #230a45;
+    --bot-dim: #6a3aa8;
+    --tab-on-bg: #e9dcff;
     --chip-on-text: #ffffff;
     --star-on: #9e5a00;
     --hdr-bg: linear-gradient(180deg, #e7e3f7 0%, #f1f0fa 100%);
@@ -133,7 +133,7 @@
     --mark-bg: #ffe96a;
     --mark-fg: #1d1500;
     --snow: rgba(0, 0, 0, 0);
-    --glow: rgba(0, 168, 194, .14);
+    --glow: rgba(143, 56, 255, .14);
     --cream-bg: #fcebf8;
     --cream-bg-2: #f7d9f0;
     --cream-line: #d97cc6;
@@ -187,9 +187,9 @@ a { color: inherit; }
 .goggle {
   position: relative; flex: 0 0 auto; width: 88px; height: 58px; padding: 0;
   border-radius: 22px; border: 1.5px solid var(--led-line); overflow: hidden;
-  background: radial-gradient(120% 140% at 50% 30%, #103436 0%, #06181b 70%);
+  background: radial-gradient(120% 140% at 50% 30%, #2e1659 0%, #130a26 70%);
   color: var(--led-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  box-shadow: 0 0 18px rgba(127, 245, 210, .22), inset 0 0 14px rgba(127, 245, 210, .10);
+  box-shadow: 0 0 18px rgba(191, 108, 255, .22), inset 0 0 14px rgba(191, 108, 255, .10);
   transition: transform .12s ease;
 }
 .goggle:active { transform: scale(.95); }
@@ -197,7 +197,7 @@ a { color: inherit; }
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, transparent 1px 3px);
 }
-.goggle-face { font: 700 19px/1 var(--font-mono); letter-spacing: .02em; text-shadow: 0 0 10px rgba(127, 245, 210, .7); white-space: pre; }
+.goggle-face { font: 700 19px/1 var(--font-mono); letter-spacing: .02em; text-shadow: 0 0 10px rgba(191, 108, 255, .7); white-space: pre; }
 .goggle-cap { font: 600 9px/1 var(--font-mono); letter-spacing: .08em; opacity: .78; white-space: nowrap; }
 .goggle-cap:empty { display: none; }
 .goggle.blink .goggle-face { animation: ledblink .42s steps(2, end); }
@@ -233,7 +233,7 @@ h1 { margin: 0; font: 700 22px/1.2 var(--font-disp); letter-spacing: -.01em; col
   transition: background .15s ease, color .15s ease;
 }
 .tab .tcount { font: 500 10.5px/1 var(--font-mono); color: var(--text-mute); }
-.tab.is-on { color: var(--bot); background: var(--tab-on-bg); border-color: var(--bot-line); box-shadow: 0 0 16px rgba(127, 245, 210, .10); }
+.tab.is-on { color: var(--bot); background: var(--tab-on-bg); border-color: var(--bot-line); box-shadow: 0 0 16px rgba(191, 108, 255, .10); }
 .tab.is-on .tcount { color: var(--bot); }
 .tab:active { transform: scale(.97); }
 
@@ -260,7 +260,7 @@ h1 { margin: 0; font: 700 22px/1.2 var(--font-disp); letter-spacing: -.01em; col
 .dchip .dn { font: 600 11px/1 var(--font-mono); color: var(--text-dim); }
 .dchip .dbar { width: 40px; height: 3px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }
 .dchip .dbar i { display: block; height: 100%; min-width: 3px; border-radius: 2px; background: var(--bot); }
-.dchip.is-on { border-color: var(--bot); background: var(--tab-on-bg); box-shadow: 0 0 14px rgba(127, 245, 210, .14); }
+.dchip.is-on { border-color: var(--bot); background: var(--tab-on-bg); box-shadow: 0 0 14px rgba(191, 108, 255, .14); }
 .dchip.is-on .dd { color: var(--bot-strong); }
 .dchip.is-on .dn, .dchip.is-on .dw { color: var(--bot); }
 
@@ -285,12 +285,12 @@ h1 { margin: 0; font: 700 22px/1.2 var(--font-disp); letter-spacing: -.01em; col
 .led {
   flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px;
   background: var(--led-bg); color: var(--led-text); border: 1px solid var(--led-line);
-  box-shadow: 0 0 12px rgba(127, 245, 210, .22), inset 0 0 8px rgba(127, 245, 210, .12);
+  box-shadow: 0 0 12px rgba(191, 108, 255, .22), inset 0 0 8px rgba(191, 108, 255, .12);
   display: inline-flex; align-items: center; justify-content: center;
   font: 700 11px/1 var(--font-mono); letter-spacing: -.04em; white-space: nowrap; overflow: hidden;
 }
 .bubble { max-width: calc(100% - 46px); min-width: 0; padding: 8px 12px 4px; border-radius: 18px; }
-.msg.b .bubble { background: linear-gradient(180deg, var(--bot-bg-2), var(--bot-bg)); border: 1px solid var(--bot-line); color: var(--bot-text); border-bottom-left-radius: 6px; box-shadow: 0 0 22px rgba(127, 245, 210, .07); }
+.msg.b .bubble { background: linear-gradient(180deg, var(--bot-bg-2), var(--bot-bg)); border: 1px solid var(--bot-line); color: var(--bot-text); border-bottom-left-radius: 6px; box-shadow: 0 0 22px rgba(191, 108, 255, .07); }
 .msg.m .bubble { background: linear-gradient(180deg, var(--cream-bg), var(--cream-bg-2)); border: 1px solid var(--cream-line); color: var(--cream-text); border-bottom-right-radius: 6px; box-shadow: var(--cream-shadow); }
 
 .bhead, .tcard-top { display: flex; align-items: baseline; gap: 6px; margin-bottom: 2px; }
@@ -326,7 +326,7 @@ h1 { margin: 0; font: 700 22px/1.2 var(--font-disp); letter-spacing: -.01em; col
 /* ---------- 썰 · 트윗 카드 ---------- */
 .tcard { min-width: 0; padding: 10px 12px 4px; border-radius: 16px; background: linear-gradient(180deg, var(--cream-bg), var(--cream-bg-2)); border: 1px solid var(--cream-line); color: var(--cream-text); box-shadow: var(--cream-shadow); }
 .tcard .att { color: var(--cream-dim); }
-.tcard.b { background: linear-gradient(180deg, var(--bot-bg-2), var(--bot-bg)); border-color: var(--bot-line); color: var(--bot-text); box-shadow: 0 0 22px rgba(127, 245, 210, .07); }
+.tcard.b { background: linear-gradient(180deg, var(--bot-bg-2), var(--bot-bg)); border-color: var(--bot-line); color: var(--bot-text); box-shadow: 0 0 22px rgba(191, 108, 255, .07); }
 .tcard.b .who { color: var(--bot); }
 .tcard.b .lnk { color: var(--bot-strong); }
 .tcard.b .quote { background: rgba(0, 0, 0, .2); }
@@ -344,7 +344,7 @@ h1 { margin: 0; font: 700 22px/1.2 var(--font-disp); letter-spacing: -.01em; col
 
 /* ---------- 검색 ---------- */
 .searchbox { display: flex; align-items: center; gap: 8px; margin: 12px 12px 8px; padding: 0 6px 0 12px; min-height: 50px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--panel); }
-.searchbox:focus-within { border-color: var(--bot); box-shadow: 0 0 0 3px rgba(127, 245, 210, .14); }
+.searchbox:focus-within { border-color: var(--bot); box-shadow: 0 0 0 3px rgba(191, 108, 255, .14); }
 .searchbox > svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--text-mute); }
 .searchbox input { flex: 1 1 auto; min-width: 0; padding: 11px 0; border: 0; background: transparent; color: var(--text); font: 500 15px/1.3 var(--font-read); outline: none; }
 .searchbox input::placeholder { color: var(--text-mute); }
@@ -379,8 +379,8 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 
 /* ---------- 반짝 강조 ---------- */
 @keyframes flashRing {
-  0% { box-shadow: 0 0 0 0 rgba(127, 245, 210, .85); }
-  100% { box-shadow: 0 0 0 16px rgba(127, 245, 210, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(191, 108, 255, .85); }
+  100% { box-shadow: 0 0 0 16px rgba(191, 108, 255, 0); }
 }
 .flash > .bubble, .flash.tcard { animation: flashRing 1.1s ease-out 2; outline: 2px solid var(--bot); outline-offset: 2px; }
 
@@ -402,12 +402,12 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 }
 /* ---------- 잠금 화면 ---------- */
 body.is-locked { overflow: hidden; }
-.lock { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)); background: radial-gradient(120% 90% at 50% 0%, #12263a 0%, var(--bg) 58%); overflow-y: auto; }
+.lock { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)); background: radial-gradient(120% 90% at 50% 0%, #2a1452 0%, var(--bg) 58%); overflow-y: auto; }
 :root[data-theme="light"] .lock { background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, var(--bg) 58%); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .lock { background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, var(--bg) 58%); } }
 .lock::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .85; background-image: radial-gradient(1.5px 1.5px at 18% 24%, var(--snow) 50%, transparent 51%), radial-gradient(1px 1px at 42% 64%, var(--snow) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 66% 18%, var(--snow) 50%, transparent 51%), radial-gradient(1px 1px at 84% 46%, var(--snow) 50%, transparent 51%), radial-gradient(1.2px 1.2px at 28% 82%, var(--snow) 50%, transparent 51%), radial-gradient(1px 1px at 76% 78%, var(--snow) 50%, transparent 51%), radial-gradient(1.8px 1.8px at 92% 14%, var(--snow) 50%, transparent 51%), radial-gradient(1px 1px at 8% 52%, var(--snow) 50%, transparent 51%); background-repeat: no-repeat; }
 .lock-card { position: relative; width: 100%; max-width: 372px; padding: 30px 24px 22px; border-radius: 24px; border: 1px solid var(--line); background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow); text-align: center; }
-.lock-goggle { position: relative; width: 92px; height: 60px; margin: 0 auto 16px; border-radius: 22px; border: 1.5px solid var(--led-line); overflow: hidden; background: radial-gradient(120% 140% at 50% 30%, #103436 0%, #06181b 70%); color: var(--led-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 22px rgba(127, 245, 210, .26), inset 0 0 14px rgba(127, 245, 210, .10); }
+.lock-goggle { position: relative; width: 92px; height: 60px; margin: 0 auto 16px; border-radius: 22px; border: 1.5px solid var(--led-line); overflow: hidden; background: radial-gradient(120% 140% at 50% 30%, #2e1659 0%, #130a26 70%); color: var(--led-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 22px rgba(191, 108, 255, .26), inset 0 0 14px rgba(191, 108, 255, .10); }
 .lock-goggle::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, transparent 1px 3px); }
 .lock-goggle .goggle-face { font-size: 20px; }
 .lock-goggle .goggle-cap { letter-spacing: .14em; }
@@ -415,7 +415,7 @@ body.is-locked { overflow: hidden; }
 .lock-sub { margin: 0 0 20px; font-size: 13.5px; line-height: 1.55; color: var(--text-dim); word-break: keep-all; }
 .lock-form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
 .lock-field { display: flex; align-items: center; min-height: 52px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--panel); transition: border-color .15s ease, box-shadow .15s ease; }
-.lock-field:focus-within { border-color: var(--bot); box-shadow: 0 0 0 3px rgba(127, 245, 210, .14); }
+.lock-field:focus-within { border-color: var(--bot); box-shadow: 0 0 0 3px rgba(191, 108, 255, .14); }
 .lock-field input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 13px 0; border: 0; background: transparent; color: var(--text); font: 500 16px/1.2 var(--font-read); outline: none; letter-spacing: .02em; }
 .lock-field input::placeholder { color: var(--text-mute); letter-spacing: 0; }
 .lock-submit { min-height: 50px; border-radius: 14px; border: 1px solid var(--bot-line); background: var(--bot-bg); color: var(--bot-strong); font: 700 15px/1 var(--font-read); transition: transform .12s ease, background .12s ease, opacity .12s ease; }
