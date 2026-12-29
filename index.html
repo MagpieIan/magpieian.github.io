@@ -2099,7 +2099,7 @@ body.is-locked { overflow: hidden; }
   var BGM_ID = 'BpwDFKFkpOY';
   var BGM_URL = 'https://www.youtube.com/watch?v=' + BGM_ID;
   var BGM_STAT = { idle: 'READY', loading: 'LOAD', paused: 'PAUSED', playing: 'PLAYING', buffering: 'BUFFER', error: 'ERROR' };
-  var bgm = { inited: false, player: null, ready: false, loading: false, state: 'idle', vol: 45, muted: false, open: false, autoTry: true, err: false, waitTimer: 0, autoTimer: 0 };
+  var bgm = { inited: false, player: null, ready: false, loading: false, state: 'idle', vol: 45, muted: false, open: false, autoTry: true, err: false, autoBlocked: false, attemptAuto: false, waitTimer: 0, autoTimer: 0 };
   var bgmEl, bgmPanelEl, bgmPlayEl, bgmExpEl, bgmStatEl, bgmMsgEl, bgmMuteEl, bgmVolEl, bgmVolNumEl, bgmYtEl;
 
   function bgmIsPlaying() { return bgm.state === 'playing' || bgm.state === 'buffering'; }
@@ -2166,8 +2166,18 @@ body.is-locked { overflow: hidden; }
 
   function bgmOnError(code) {
     if (bgmEl) bgmEl.setAttribute('data-err', String(code));
+    var blockedCode = (code === 101 || code === 150 || code === 153);
+    // 잠금 해제 직후의 자동재생 시도가 브라우저 정책 등으로 막히면 오류로 단정하지 않고 PAUSED + PLAY 안내
+    if (blockedCode && (bgm.attemptAuto || bgm.autoBlocked)) {
+      bgm.autoBlocked = true;
+      bgm.attemptAuto = false;
+      bgmSetState('paused');
+      bgmMsg('자동재생이 막혀 있어요 · PLAY를 누르면 바로 재생돼요');
+      return;
+    }
+    bgm.autoBlocked = false;
     var m;
-    if (code === 101 || code === 150 || code === 153) m = '이 영상은 다른 사이트 안에서 바로 재생할 수 없게 막혀 있어요. YouTube에서 열어 주세요.';
+    if (blockedCode) m = '이 영상은 다른 사이트 안에서 바로 재생할 수 없게 막혀 있어요. YouTube에서 열어 주세요.';
     else if (code === 100) m = '영상이 비공개로 바뀌었거나 내려갔어요. YouTube에서 확인해 주세요.';
     else if (code === 2) m = '영상 주소가 올바르지 않아요.';
     else if (code === 5) m = '이 브라우저에서는 YouTube 플레이어를 쓸 수 없어요. YouTube에서 열어 주세요.';
@@ -2222,6 +2232,7 @@ body.is-locked { overflow: hidden; }
   // 잠금 해제 직후 자동재생 시도 — 브라우저가 막으면 조용히 PAUSED 로 두고 PLAY 안내
   function bgmTryAutoplay() {
     if (!bgm.player || !bgm.ready) return;
+    bgm.attemptAuto = true;
     bgmMsg('');
     try { bgm.player.playVideo(); } catch (e) {}
     bgmWaitPlay(1800, true);
@@ -2232,10 +2243,12 @@ body.is-locked { overflow: hidden; }
     if (!window.setTimeout) return;
     bgm.autoTimer = window.setTimeout(function () {
       bgm.autoTimer = 0;
-      if (bgm.state === 'playing' || bgm.state === 'buffering') return;
+      if (bgm.err || bgm.state === 'error' || bgm.state === 'playing' || bgm.state === 'buffering') return;
       var st = -1;
       try { st = (bgm.player && bgm.player.getPlayerState) ? bgm.player.getPlayerState() : -1; } catch (e) {}
       if (st === 1 || st === 3) return;
+      if (auto) bgm.autoBlocked = true;
+      bgm.attemptAuto = false;
       bgmSetState('paused');
       bgmMsg(auto ? '자동재생이 막혀 있어요 · PLAY를 누르면 바로 재생돼요' : '아직 재생이 시작되지 않았어요 · PLAY를 다시 눌러 주세요');
     }, ms);
@@ -2244,7 +2257,12 @@ body.is-locked { overflow: hidden; }
   function bgmOnState(ev) {
     var s = (ev && typeof ev.data === 'number') ? ev.data : -1;
     if (bgm.err) return;
-    if (s === 1) { bgmSetState('playing'); bgmMsg(''); }
+    if (s === 1) {
+      bgm.autoBlocked = false; bgm.err = false; bgm.attemptAuto = false;
+      if (bgmEl) bgmEl.removeAttribute('data-err');
+      if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.remove('is-hot');
+      bgmSetState('playing'); bgmMsg('');
+    }
     else if (s === 3) { bgmSetState('buffering'); }
     else if (s === 2) { bgmSetState('paused'); }
     else if (s === 0) {
@@ -2262,25 +2280,22 @@ body.is-locked { overflow: hidden; }
       bgmLoadApi();
       return;
     }
-    if (bgm.err) {
-      bgm.err = false;
-      if (bgmEl) bgmEl.removeAttribute('data-err');
-      if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.remove('is-hot');
-      bgmMsg('');
-      try { bgm.player.loadVideoById(BGM_ID); } catch (e) {}
-      bgmSetState('buffering');
-      bgmWaitPlay(2500, false);
-      return;
-    }
     if (bgmIsPlaying()) {
       try { bgm.player.pauseVideo(); } catch (e) {}
       bgmSetState('paused');
       bgmMsg('');
       return;
     }
+    var needReload = bgm.err || bgm.autoBlocked;
+    bgm.err = false; bgm.autoBlocked = false; bgm.attemptAuto = false;
+    if (bgmEl) bgmEl.removeAttribute('data-err');
+    if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.remove('is-hot');
     bgmMsg('');
-    try { bgm.player.playVideo(); } catch (e) {}
-    bgmWaitPlay(2500, false);
+    try {
+      if (needReload) { bgm.player.loadVideoById(BGM_ID); bgmSetState('buffering'); }
+      else { bgm.player.playVideo(); }
+    } catch (e) {}
+    bgmWaitPlay(needReload ? 3000 : 2500, false);
   }
 
   function bgmLoadApi() {
