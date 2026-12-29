@@ -508,6 +508,193 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- 🎵 BGM 플레이어 (현장 녹음 테이프 · 사내 아카이브 레코더) ---------- */
+:root {
+  --bgm-bg: rgba(20, 19, 17, .94);
+  --bgm-bg-2: #1b1916;
+  --bgm-panel: rgba(20, 19, 17, .96);
+  --bgm-line: #463d2f;
+  --bgm-line-soft: #322c23;
+  --bgm-text: #e8e0d0;
+  --bgm-dim: #b6ab95;
+  --bgm-mute: #8b816e;
+  --bgm-red: #b83227;
+  --bgm-red-bright: #d64538;
+  --bgm-red-soft: rgba(214, 69, 56, .16);
+  --bgm-amber: #d9a441;
+  --bgm-amber-strong: #f0c469;
+  --bgm-amber-soft: rgba(217, 164, 65, .12);
+  --bgm-btn-bg: #211e19;
+  --bgm-off: #2e2921;
+  --bgm-ink: #191611;
+  --bgm-err: #ff9388;
+  --bgm-glow-red: rgba(214, 69, 56, .34);
+  --bgm-glow-amber: rgba(217, 164, 65, .26);
+  --bgm-shadow: rgba(0, 0, 0, .6);
+  --bgm-inset: rgba(255, 255, 255, .05);
+}
+:root[data-theme="light"] {
+  --bgm-bg: rgba(239, 232, 218, .96);
+  --bgm-bg-2: #e6dcc8;
+  --bgm-panel: rgba(246, 240, 227, .97);
+  --bgm-line: #b9aa8d;
+  --bgm-line-soft: #d3c6ad;
+  --bgm-text: #221e1a;
+  --bgm-dim: #4a4237;
+  --bgm-mute: #6f6454;
+  --bgm-red: #a52a20;
+  --bgm-red-bright: #b3261c;
+  --bgm-red-soft: rgba(165, 42, 32, .10);
+  --bgm-amber: #8a5a00;
+  --bgm-amber-strong: #6e4700;
+  --bgm-amber-soft: rgba(138, 90, 0, .10);
+  --bgm-btn-bg: #ece2ce;
+  --bgm-off: #d3c6ad;
+  --bgm-ink: #f6efdf;
+  --bgm-err: #b42318;
+  --bgm-glow-red: rgba(165, 42, 32, .16);
+  --bgm-glow-amber: rgba(138, 90, 0, .14);
+  --bgm-shadow: rgba(70, 54, 24, .20);
+  --bgm-inset: rgba(255, 255, 255, .5);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bgm-bg: rgba(239, 232, 218, .96);
+    --bgm-bg-2: #e6dcc8;
+    --bgm-panel: rgba(246, 240, 227, .97);
+    --bgm-line: #b9aa8d;
+    --bgm-line-soft: #d3c6ad;
+    --bgm-text: #221e1a;
+    --bgm-dim: #4a4237;
+    --bgm-mute: #6f6454;
+    --bgm-red: #a52a20;
+    --bgm-red-bright: #b3261c;
+    --bgm-red-soft: rgba(165, 42, 32, .10);
+    --bgm-amber: #8a5a00;
+    --bgm-amber-strong: #6e4700;
+    --bgm-amber-soft: rgba(138, 90, 0, .10);
+    --bgm-btn-bg: #ece2ce;
+    --bgm-off: #d3c6ad;
+    --bgm-ink: #f6efdf;
+    --bgm-err: #b42318;
+    --bgm-glow-red: rgba(165, 42, 32, .16);
+    --bgm-glow-amber: rgba(138, 90, 0, .14);
+    --bgm-shadow: rgba(70, 54, 24, .20);
+    --bgm-inset: rgba(255, 255, 255, .5);
+  }
+}
+
+.bgm {
+  position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 80; max-width: calc(100vw - 20px);
+  display: flex; flex-direction: column; align-items: stretch;
+  color: var(--bgm-text); font-family: var(--font-mono); isolation: isolate;
+}
+/* YouTube IFrame — display:none 대신 아주 흐린, 크기가 있는 상자로 뒤에 둔다 */
+.bgm-stage, #bgmStage { position: absolute; right: 0; bottom: 0; width: 200px; height: 113px; opacity: .01; pointer-events: none; overflow: hidden; border: 0; z-index: -1; }
+.bgm.is-open { width: min(326px, calc(100vw - 20px)); }
+
+.bgm-chip {
+  display: flex; align-items: center; gap: 7px;
+  min-height: 46px; padding: 4px 5px 4px 8px;
+  background: var(--bgm-bg); border: 1px solid var(--bgm-line); border-left: 3px solid var(--bgm-red);
+  border-radius: 2px;
+  box-shadow: 0 8px 22px var(--bgm-shadow), inset 0 1px 0 var(--bgm-inset);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.bgm[data-state="playing"] .bgm-chip, .bgm[data-state="buffering"] .bgm-chip {
+  border-left-color: var(--bgm-red-bright);
+  box-shadow: 0 8px 22px var(--bgm-shadow), 0 0 16px var(--bgm-glow-red), inset 0 1px 0 var(--bgm-inset);
+}
+.bgm[data-state="error"] .bgm-chip { border-color: var(--bgm-err); border-left-color: var(--bgm-err); }
+
+.bgm-reel { flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; color: var(--bgm-amber); }
+.bgm-reel svg { width: 100%; height: 100%; display: block; transform-origin: 50% 50%; }
+.bgm[data-state="playing"] .bgm-reel svg, .bgm[data-state="buffering"] .bgm-reel svg { animation: bgmspin 1.9s linear infinite; }
+@keyframes bgmspin { to { transform: rotate(360deg); } }
+
+.bgm-rec { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 600; letter-spacing: .14em; color: var(--bgm-text); }
+.bgm-rec i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--bgm-mute); opacity: .55; }
+.bgm[data-state="playing"] .bgm-rec i, .bgm[data-state="buffering"] .bgm-rec i { background: var(--bgm-red-bright); box-shadow: 0 0 7px var(--bgm-glow-red); opacity: 1; animation: bgmblink 1.1s steps(2, end) infinite; }
+@keyframes bgmblink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .25; } }
+
+.bgm-stat, .bgm-pstat { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; letter-spacing: .1em; color: var(--bgm-dim); }
+.bgm[data-state="playing"] .bgm-stat, .bgm[data-state="playing"] .bgm-pstat { color: var(--bgm-amber-strong); }
+.bgm[data-state="buffering"] .bgm-stat, .bgm[data-state="buffering"] .bgm-pstat, .bgm[data-state="loading"] .bgm-stat, .bgm[data-state="loading"] .bgm-pstat { color: var(--bgm-amber); }
+.bgm[data-state="error"] .bgm-stat, .bgm[data-state="error"] .bgm-pstat { color: var(--bgm-err); }
+
+.bgm-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 34px; padding: 0 8px; border: 1px solid var(--bgm-line); border-radius: 2px;
+  background: var(--bgm-btn-bg); color: var(--bgm-text);
+  font: 600 9px/1 var(--font-mono); letter-spacing: .08em; text-decoration: none; white-space: nowrap;
+  cursor: pointer; transition: background .12s ease, color .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.bgm-btn:active { transform: translateY(1px); }
+.bgm-play { min-width: 54px; margin-left: auto; }
+.bgm-play[aria-pressed="true"] { background: var(--bgm-amber); color: var(--bgm-ink); border-color: var(--bgm-amber); box-shadow: 0 0 12px var(--bgm-glow-amber); }
+.bgm-exp { width: 30px; min-width: 30px; padding: 0; font-size: 12px; letter-spacing: 0; }
+.bgm-mute { min-width: 56px; }
+.bgm-mute[aria-pressed="true"] { background: var(--bgm-red); color: #fff; border-color: var(--bgm-red-bright); }
+.bgm-yt { min-height: 28px; padding: 0 2px 1px; border: 0; border-bottom: 1px dotted var(--bgm-amber); border-radius: 0; background: transparent; color: var(--bgm-amber-strong); font-weight: 500; font-size: 10px; letter-spacing: .02em; }
+.bgm-yt.is-hot { min-height: 30px; padding: 0 7px; border: 1px solid var(--bgm-amber); border-radius: 2px; background: var(--bgm-amber); color: var(--bgm-ink); box-shadow: 0 0 12px var(--bgm-glow-amber); }
+
+.bgm-panel {
+  margin-top: 5px; padding: 9px 9px 10px; min-width: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--bgm-panel); border: 1px solid var(--bgm-line); border-top: 2px solid var(--bgm-red);
+  border-radius: 2px;
+  box-shadow: 0 10px 26px var(--bgm-shadow), inset 0 1px 0 var(--bgm-inset);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.bgm[data-state="playing"] .bgm-panel, .bgm[data-state="buffering"] .bgm-panel { border-top-color: var(--bgm-red-bright); }
+.bgm[data-state="error"] .bgm-panel { border-color: var(--bgm-err); }
+
+.bgm-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.bgm-hud { flex: 0 0 auto; padding: 3px 5px 2px; border: 1px solid var(--bgm-red-bright); border-radius: 2px; background: var(--bgm-red-soft); color: var(--bgm-red-bright); font-size: 9px; font-weight: 600; letter-spacing: .12em; transform: rotate(-1.5deg); }
+.bgm-case { flex: 0 0 auto; font-size: 9px; letter-spacing: .14em; color: var(--bgm-amber); }
+.bgm-head .bgm-yt { margin-left: auto; }
+
+.bgm-deck { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; background: var(--bgm-bg-2); border: 1px solid var(--bgm-line-soft); border-radius: 2px; }
+.bgm-deck .bgm-reel { width: 22px; height: 22px; }
+.bgm-marq { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.bgm-marq-track { display: inline-flex; will-change: transform; animation: bgmMarquee 22s linear infinite; }
+.bgm-marq-track span { flex: 0 0 auto; padding-right: 36px; font-family: var(--font-doc); font-size: 12.5px; line-height: 1.3; color: var(--bgm-text); }
+.bgm-marq-track i { font-style: normal; color: var(--bgm-amber); }
+@keyframes bgmMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.bgm-meta { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.bgm-ch { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-doc); font-size: 12px; color: var(--bgm-dim); }
+.bgm-ch b { font-family: var(--font-mono); font-weight: 500; font-size: 9px; letter-spacing: .1em; color: var(--bgm-mute); margin-right: 5px; }
+.bgm-ch strong { font-weight: 700; color: var(--bgm-amber-strong); }
+.bgm-meta .bgm-pstat { margin-left: auto; }
+
+.bgm-ctrl { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.bgm-volwrap { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bgm-vol { flex: 1 1 auto; min-width: 0; width: 100%; height: 26px; margin: 0; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
+.bgm-vol::-webkit-slider-runnable-track { height: 8px; border: 1px solid var(--bgm-line-soft); background: repeating-linear-gradient(90deg, transparent 0 5px, var(--bgm-bg) 5px 7px), linear-gradient(90deg, var(--bgm-amber) 0 var(--vol, 45%), var(--bgm-off) var(--vol, 45%) 100%); }
+.bgm-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 20px; margin-top: -7px; border: 1px solid var(--bgm-amber); border-radius: 1px; background: var(--bgm-text); box-shadow: 0 0 8px var(--bgm-glow-amber); }
+.bgm-vol::-moz-range-track { height: 8px; border: 1px solid var(--bgm-line-soft); background: var(--bgm-off); }
+.bgm-vol::-moz-range-progress { height: 8px; background: var(--bgm-amber); }
+.bgm-vol::-moz-range-thumb { width: 10px; height: 20px; border: 1px solid var(--bgm-amber); border-radius: 1px; background: var(--bgm-text); }
+.bgm-volnum { flex: 0 0 auto; min-width: 22px; text-align: right; font-size: 10px; color: var(--bgm-dim); }
+
+.bgm-msg { margin: 0; font-family: var(--font-doc); font-size: 11.5px; line-height: 1.5; color: var(--bgm-dim); word-break: keep-all; }
+.bgm-msg:empty { display: none; }
+.bgm[data-state="error"] .bgm-msg { color: var(--bgm-err); }
+
+@media (min-width: 760px) {
+  .bgm { right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgm-reel svg { animation: none !important; }
+  .bgm-marq { white-space: normal; }
+  .bgm-marq-track { display: block; animation: none !important; }
+  .bgm-marq-track span + span { display: none; }
+}
+
 </style>
 </head>
 <body class="is-locked">
@@ -693,6 +880,47 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
     <div class="lb-actions" id="lbActions"></div>
   </div>
 </div>
+
+<!-- 🎵 BGM 플레이어 — 현장 녹음 테이프 (사내 아카이브 레코더 · YouTube IFrame API · 낮달) -->
+<aside class="bgm" id="bgm" data-state="idle" aria-label="배경음악 플레이어 — 현장 녹음 테이프">
+  <div class="bgm-stage" id="bgmStage" aria-hidden="true"></div>
+  <div class="bgm-chip">
+    <span class="bgm-reel" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><path d="M12 4.4v5.5M18.6 15.8l-4.8-2.8M5.4 15.8l4.8-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    <span class="bgm-rec" aria-hidden="true"><i></i>TAPE</span>
+    <span class="bgm-stat" id="bgmStat" aria-live="polite">STANDBY</span>
+    <button class="bgm-btn bgm-play" id="bgmPlay" type="button" aria-pressed="false" aria-label="BGM 재생">PLAY</button>
+    <button class="bgm-btn bgm-exp" id="bgmExp" type="button" aria-expanded="false" aria-controls="bgmPanel" aria-label="BGM 플레이어 펼치기">▾</button>
+  </div>
+  <div class="bgm-panel" id="bgmPanel" hidden>
+    <div class="bgm-head">
+      <span class="bgm-hud" aria-hidden="true">TAPE 01</span>
+      <span class="bgm-case" aria-hidden="true">NO ESCAPE</span>
+      <a class="bgm-btn bgm-yt" id="bgmYt" href="https://www.youtube.com/watch?v=l9skPNljD_I" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+    </div>
+    <div class="bgm-deck">
+      <span class="bgm-reel" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><path d="M12 4.4v5.5M18.6 15.8l-4.8-2.8M5.4 15.8l4.8-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <div class="bgm-marq" role="group" aria-label="인류 마지막 생존자인 당신의 장례식 - 포스트 아포칼립스 감성 앰비언트 11곡">
+        <div class="bgm-marq-track">
+          <span><i>♪</i> 인류 마지막 생존자인 당신의 장례식 - 포스트 아포칼립스 감성 앰비언트 11곡</span>
+          <span aria-hidden="true"><i>♪</i> 인류 마지막 생존자인 당신의 장례식 - 포스트 아포칼립스 감성 앰비언트 11곡</span>
+        </div>
+      </div>
+    </div>
+    <div class="bgm-meta">
+      <span class="bgm-ch"><b>채널</b><strong>낮달</strong></span>
+      <span class="bgm-pstat" id="bgmStat2">STANDBY</span>
+    </div>
+    <div class="bgm-ctrl">
+      <button class="bgm-btn bgm-mute" id="bgmMute" type="button" aria-pressed="false" aria-label="BGM 음소거">MUTE</button>
+      <label class="bgm-volwrap">
+        <input class="bgm-vol" id="bgmVol" type="range" min="0" max="100" step="5" value="45" aria-label="BGM 볼륨">
+        <span class="bgm-volnum" id="bgmVolNum" aria-hidden="true">45</span>
+      </label>
+    </div>
+    <p class="bgm-msg" id="bgmMsg" role="status" aria-live="polite"></p>
+  </div>
+</aside>
+
 <!-- APP:END -->
 </div>
 
@@ -1870,6 +2098,275 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
   }
 
 
+  /* ---------- 🎵 BGM 플레이어 (YouTube IFrame API · 현장 녹음 테이프) ---------- */
+  var BGM_ID = 'l9skPNljD_I';
+  var BGM_URL = 'https://www.youtube.com/watch?v=' + BGM_ID;
+  var BGM_STAT = { idle: 'STANDBY', loading: 'LOAD', paused: 'PAUSED', playing: 'PLAYING', buffering: 'BUFFER', error: 'ERROR' };
+  var bgm = { inited: false, player: null, ready: false, loading: false, state: 'idle', vol: 45, muted: false, open: false, autoTry: true, err: false, autoBlocked: false, attemptAuto: false, waitTimer: 0, autoTimer: 0 };
+  var bgmEl, bgmPanelEl, bgmPlayEl, bgmExpEl, bgmStatEl, bgmStat2El, bgmMsgEl, bgmMuteEl, bgmVolEl, bgmVolNumEl, bgmYtEl;
+
+  function bgmIsPlaying() { return bgm.state === 'playing' || bgm.state === 'buffering'; }
+
+  function bgmSetState(st) {
+    bgm.state = st;
+    if (bgmEl) bgmEl.setAttribute('data-state', st);
+    var on = (st === 'playing' || st === 'buffering');
+    if (bgmPlayEl) {
+      bgmPlayEl.textContent = on ? 'PAUSE' : 'PLAY';
+      bgmPlayEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+      bgmPlayEl.setAttribute('aria-label', on ? 'BGM 일시정지' : 'BGM 재생');
+    }
+    var label = BGM_STAT[st] || 'STANDBY';
+    if (bgmStatEl) bgmStatEl.textContent = label;
+    if (bgmStat2El) bgmStat2El.textContent = label;
+  }
+
+  function bgmMsg(text) { if (bgmMsgEl) bgmMsgEl.textContent = text || ''; }
+
+  function bgmSetMuted(m, quiet) {
+    bgm.muted = !!m;
+    if (bgmMuteEl) {
+      bgmMuteEl.textContent = bgm.muted ? 'UNMUTE' : 'MUTE';
+      bgmMuteEl.setAttribute('aria-pressed', bgm.muted ? 'true' : 'false');
+      bgmMuteEl.setAttribute('aria-label', bgm.muted ? 'BGM 음소거 해제' : 'BGM 음소거');
+    }
+    if (!quiet) lsSet('soleum-bgm:mute', bgm.muted ? '1' : '0');
+    if (bgm.player && bgm.ready) {
+      try { if (bgm.muted) bgm.player.mute(); else bgm.player.unMute(); } catch (e) {}
+    }
+  }
+
+  function bgmSetVol(v, quiet) {
+    v = Math.round(Number(v));
+    if (!isFinite(v)) v = 45;
+    v = Math.max(0, Math.min(100, v));
+    bgm.vol = v;
+    if (bgmVolEl) {
+      bgmVolEl.value = String(v);
+      if (bgmVolEl.style && bgmVolEl.style.setProperty) bgmVolEl.style.setProperty('--vol', v + '%');
+    }
+    if (bgmVolNumEl) bgmVolNumEl.textContent = String(v);
+    if (!quiet) lsSet('soleum-bgm:vol', String(v));
+    if (bgm.player && bgm.ready) { try { bgm.player.setVolume(v); } catch (e) {} }
+  }
+
+  function bgmSetOpen(open, quiet) {
+    bgm.open = !!open;
+    if (bgmPanelEl) bgmPanelEl.hidden = !bgm.open;
+    if (bgmEl) bgmEl.classList.toggle('is-open', bgm.open);
+    if (bgmExpEl) {
+      bgmExpEl.textContent = bgm.open ? '▴' : '▾';
+      bgmExpEl.setAttribute('aria-expanded', bgm.open ? 'true' : 'false');
+      bgmExpEl.setAttribute('aria-label', bgm.open ? 'BGM 플레이어 접기' : 'BGM 플레이어 펼치기');
+    }
+    if (!quiet) lsSet('soleum-bgm:open', bgm.open ? '1' : '0');
+  }
+
+  function bgmFail(msg) {
+    bgm.err = true;
+    bgmSetState('error');
+    bgmMsg(msg);
+    if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.add('is-hot');
+    bgmSetOpen(true, true);
+  }
+
+  function bgmOnError(code) {
+    if (bgmEl) bgmEl.setAttribute('data-err', String(code));
+    var blockedCode = (code === 101 || code === 150 || code === 153);
+    // 잠금 해제 직후의 자동재생 시도가 브라우저 정책 등으로 막히면 오류로 단정하지 않고 PAUSED + PLAY 안내
+    if (blockedCode && (bgm.attemptAuto || bgm.autoBlocked)) {
+      bgm.autoBlocked = true;
+      bgm.attemptAuto = false;
+      bgmSetState('paused');
+      bgmMsg('자동재생이 막혀 있어요 · PLAY를 누르면 바로 재생돼요');
+      return;
+    }
+    bgm.autoBlocked = false;
+    var m;
+    if (blockedCode) m = '이 영상은 다른 사이트 안에서 바로 재생할 수 없게 막혀 있어요. YouTube에서 열어 주세요.';
+    else if (code === 100) m = '영상이 비공개로 바뀌었거나 내려갔어요. YouTube에서 확인해 주세요.';
+    else if (code === 2) m = '영상 주소가 올바르지 않아요.';
+    else if (code === 5) m = '이 브라우저에서는 YouTube 플레이어를 쓸 수 없어요. YouTube에서 열어 주세요.';
+    else m = 'YouTube 재생에 문제가 생겼어요 (코드 ' + code + '). YouTube에서 열어 주세요.';
+    bgmFail(m);
+  }
+
+  function bgmCreatePlayer() {
+    if (bgm.player) return;
+    var YT = window.YT;
+    if (!YT || !YT.Player) { bgm.loading = false; return; }
+    bgm.loading = false;
+    var stage = $('bgmStage');
+    if (!stage) { bgmFail('플레이어 자리를 찾지 못했어요. YouTube에서 열어 주세요.'); return; }
+    var vars = {
+      autoplay: 0, controls: 0, disablekb: 1, fs: 0, loop: 1, playlist: BGM_ID,
+      playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, enablejsapi: 1
+    };
+    try {
+      if (window.location && window.location.origin && /^https?:/.test(window.location.protocol || '')) vars.origin = window.location.origin;
+    } catch (e) {}
+    try {
+      bgm.player = new YT.Player('bgmStage', {
+        width: 200, height: 113, videoId: BGM_ID, playerVars: vars,
+        events: {
+          onReady: bgmOnReady,
+          onStateChange: bgmOnState,
+          onError: function (ev) { bgmOnError(ev && ev.data); }
+        }
+      });
+    } catch (e) {
+      bgmFail('YouTube 플레이어를 시작하지 못했어요. YouTube에서 열어 주세요.');
+    }
+  }
+
+  function bgmOnReady() {
+    bgm.ready = true;
+    bgm.err = false;
+    if (bgmEl) bgmEl.removeAttribute('data-err');
+    if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.remove('is-hot');
+    try { bgm.player.setVolume(bgm.vol); } catch (e) {}
+    try { if (bgm.muted) bgm.player.mute(); else bgm.player.unMute(); } catch (e) {}
+    bgmSetState('paused');
+    if (bgm.autoTry) {
+      bgm.autoTry = false;
+      bgmTryAutoplay();
+    } else {
+      bgmMsg('');
+    }
+  }
+
+  // 잠금 해제 직후 자동재생 시도 — 브라우저가 막으면 조용히 PAUSED 로 두고 PLAY 안내
+  function bgmTryAutoplay() {
+    if (!bgm.player || !bgm.ready) return;
+    bgm.attemptAuto = true;
+    bgmMsg('');
+    try { bgm.player.playVideo(); } catch (e) {}
+    bgmWaitPlay(1800, true);
+  }
+
+  function bgmWaitPlay(ms, auto) {
+    if (bgm.autoTimer && window.clearTimeout) { try { window.clearTimeout(bgm.autoTimer); } catch (e0) {} }
+    if (!window.setTimeout) return;
+    bgm.autoTimer = window.setTimeout(function () {
+      bgm.autoTimer = 0;
+      if (bgm.err || bgm.state === 'error' || bgm.state === 'playing' || bgm.state === 'buffering') return;
+      var st = -1;
+      try { st = (bgm.player && bgm.player.getPlayerState) ? bgm.player.getPlayerState() : -1; } catch (e) {}
+      if (st === 1 || st === 3) return;
+      if (auto) bgm.autoBlocked = true;
+      bgm.attemptAuto = false;
+      bgmSetState('paused');
+      bgmMsg(auto ? '자동재생이 막혀 있어요 · PLAY를 누르면 바로 재생돼요' : '아직 재생이 시작되지 않았어요 · PLAY를 다시 눌러 주세요');
+    }, ms);
+  }
+
+  function bgmOnState(ev) {
+    var s = (ev && typeof ev.data === 'number') ? ev.data : -1;
+    if (bgm.err) return;
+    if (s === 1) {
+      bgm.autoBlocked = false; bgm.err = false; bgm.attemptAuto = false;
+      if (bgmEl) bgmEl.removeAttribute('data-err');
+      if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.remove('is-hot');
+      bgmSetState('playing'); bgmMsg('');
+    }
+    else if (s === 3) { bgmSetState('buffering'); }
+    else if (s === 2) { bgmSetState('paused'); }
+    else if (s === 0) {
+      // 반복 재생 (loop: 1 이 무시되는 환경의 안전장치)
+      try { bgm.player.seekTo(0, true); bgm.player.playVideo(); } catch (e) {}
+    } else if ((s === 5 || s === -1) && !bgmIsPlaying()) {
+      bgmSetState('paused');
+    }
+  }
+
+  function bgmToggle() {
+    if (!bgm.player || !bgm.ready) {
+      bgm.autoTry = true;
+      bgmMsg('플레이어를 불러오는 중이에요…');
+      bgmLoadApi();
+      return;
+    }
+    if (bgmIsPlaying()) {
+      try { bgm.player.pauseVideo(); } catch (e) {}
+      bgmSetState('paused');
+      bgmMsg('');
+      return;
+    }
+    var needReload = bgm.err || bgm.autoBlocked;
+    bgm.err = false; bgm.autoBlocked = false; bgm.attemptAuto = false;
+    if (bgmEl) bgmEl.removeAttribute('data-err');
+    if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.remove('is-hot');
+    bgmMsg('');
+    try {
+      if (needReload) { bgm.player.loadVideoById(BGM_ID); bgmSetState('buffering'); }
+      else { bgm.player.playVideo(); }
+    } catch (e) {}
+    bgmWaitPlay(needReload ? 3000 : 2500, false);
+  }
+
+  function bgmLoadApi() {
+    if (bgm.ready || bgm.player || bgm.loading) return;
+    if (window.YT && window.YT.Player) { bgmCreatePlayer(); return; }
+    bgm.loading = true;
+    bgmSetState('loading');
+    window.onYouTubeIframeAPIReady = function () { bgmCreatePlayer(); };
+    try {
+      var s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.async = true;
+      s.onerror = function () { bgm.loading = false; bgmFail('YouTube 플레이어를 불러오지 못했어요. YouTube에서 열어 주세요.'); };
+      var host = document.head || document.body || document.documentElement;
+      if (host && host.appendChild) host.appendChild(s);
+    } catch (e) {
+      bgm.loading = false;
+      bgmFail('YouTube 플레이어를 불러오지 못했어요. YouTube에서 열어 주세요.');
+      return;
+    }
+    if (window.setTimeout) {
+      bgm.waitTimer = window.setTimeout(function () {
+        if (!bgm.ready && !bgm.player) { bgm.loading = false; bgmFail('YouTube 플레이어를 불러오지 못했어요. YouTube에서 열어 주세요.'); }
+      }, 15000);
+    }
+  }
+
+  function bgmInit() {
+    if (bgm.inited) return;
+    bgm.inited = true;
+    try {
+      bgmEl = $('bgm');
+      bgmPanelEl = $('bgmPanel');
+      bgmPlayEl = $('bgmPlay');
+      bgmExpEl = $('bgmExp');
+      bgmStatEl = $('bgmStat');
+      bgmStat2El = $('bgmStat2');
+      bgmMsgEl = $('bgmMsg');
+      bgmMuteEl = $('bgmMute');
+      bgmVolEl = $('bgmVol');
+      bgmVolNumEl = $('bgmVolNum');
+      bgmYtEl = $('bgmYt');
+      if (!bgmEl) return;
+      var sv = parseInt(lsGet('soleum-bgm:vol'), 10);
+      if (isFinite(sv)) bgm.vol = Math.max(0, Math.min(100, sv));
+      bgm.muted = lsGet('soleum-bgm:mute') === '1';
+      bgmSetVol(bgm.vol, true);
+      bgmSetMuted(bgm.muted, true);
+      bgmSetOpen(lsGet('soleum-bgm:open') === '1', true);
+      bgmSetState('idle');
+      bgmPlayEl.addEventListener('click', bgmToggle);
+      bgmExpEl.addEventListener('click', function () { bgmSetOpen(!bgm.open); });
+      bgmMuteEl.addEventListener('click', function () { bgmSetMuted(!bgm.muted); });
+      bgmVolEl.addEventListener('input', function () {
+        var v = parseInt(bgmVolEl.value, 10);
+        if (!isFinite(v)) return;
+        if (bgm.muted && v > 0) bgmSetMuted(false);
+        bgmSetVol(v);
+      });
+      if (bgmYtEl) bgmYtEl.href = BGM_URL;
+      bgmLoadApi();
+    } catch (e) {}
+  }
+
+
   /* ---------- 잠금 해제 (WebCrypto AES-256-GCM) ---------- */
   var ENC_URL = './data.enc.json?v=7644a889';
   var lockScreen = $('lockScreen'), lockCard = $('lockCard'), lockForm = $('lockForm');
@@ -1953,6 +2450,7 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
     document.body.classList.remove('is-locked');
     showLockErr('');
     boot();
+    bgmInit();
     window.scrollTo(0, 0);
   }
   lockForm.addEventListener('submit', function (ev) {
