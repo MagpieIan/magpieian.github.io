@@ -2102,7 +2102,7 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
   var BGM_ID = 'l9skPNljD_I';
   var BGM_URL = 'https://www.youtube.com/watch?v=' + BGM_ID;
   var BGM_STAT = { idle: 'STANDBY', loading: 'LOAD', paused: 'PAUSED', playing: 'PLAYING', buffering: 'BUFFER', error: 'ERROR' };
-  var bgm = { inited: false, player: null, ready: false, loading: false, state: 'idle', vol: 45, muted: false, open: false, autoTry: true, err: false, autoBlocked: false, attemptAuto: false, waitTimer: 0, autoTimer: 0 };
+  var bgm = { inited: false, player: null, ready: false, loading: false, state: 'idle', vol: 45, muted: false, open: false, autoTry: true, err: false, autoBlocked: false, attemptAuto: false, autoMode: false, autoModeTimer: 0, waitTimer: 0, autoTimer: 0 };
   var bgmEl, bgmPanelEl, bgmPlayEl, bgmExpEl, bgmStatEl, bgmStat2El, bgmMsgEl, bgmMuteEl, bgmVolEl, bgmVolNumEl, bgmYtEl;
 
   function bgmIsPlaying() { return bgm.state === 'playing' || bgm.state === 'buffering'; }
@@ -2174,9 +2174,11 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
     if (bgmEl) bgmEl.setAttribute('data-err', String(code));
     var blockedCode = (code === 101 || code === 150 || code === 153);
     // 잠금 해제 직후의 자동재생 시도가 브라우저 정책 등으로 막히면 오류로 단정하지 않고 PAUSED + PLAY 안내
-    if (blockedCode && (bgm.attemptAuto || bgm.autoBlocked)) {
+    // 잠금 해제 직후의 자동재생 시도(autoMode) 중 101/150/153이 오면 — 잠깐 PLAYING을 거친 뒤 150이 늦게 오는 경우도 있어 — 오류로 단정하지 않고 PAUSED + PLAY 안내
+    if (blockedCode && (bgm.attemptAuto || bgm.autoBlocked || bgm.autoMode)) {
       bgm.autoBlocked = true;
       bgm.attemptAuto = false;
+      bgm.autoMode = false;
       bgmSetState('paused');
       bgmMsg('자동재생이 막혀 있어요 · PLAY를 누르면 바로 재생돼요');
       return;
@@ -2239,9 +2241,14 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
   function bgmTryAutoplay() {
     if (!bgm.player || !bgm.ready) return;
     bgm.attemptAuto = true;
+    bgm.autoMode = true;
     bgmMsg('');
     try { bgm.player.playVideo(); } catch (e) {}
     bgmWaitPlay(1800, true);
+    if (window.setTimeout) {
+      if (bgm.autoModeTimer && window.clearTimeout) { try { window.clearTimeout(bgm.autoModeTimer); } catch (e1) {} }
+      bgm.autoModeTimer = window.setTimeout(function () { bgm.autoMode = false; bgm.autoModeTimer = 0; }, 30000);
+    }
   }
 
   function bgmWaitPlay(ms, auto) {
@@ -2263,6 +2270,8 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
   function bgmOnState(ev) {
     var s = (ev && typeof ev.data === 'number') ? ev.data : -1;
     if (bgm.err) return;
+    // 자동재생이 막힌 것으로 판단한 뒤에는 사용자가 PLAY를 누르기 전까지 PLAYING 이벤트를 무시한다
+    if (s === 1 && bgm.autoBlocked) return;
     if (s === 1) {
       bgm.autoBlocked = false; bgm.err = false; bgm.attemptAuto = false;
       if (bgmEl) bgmEl.removeAttribute('data-err');
@@ -2293,7 +2302,8 @@ mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 1px; border
       return;
     }
     var needReload = bgm.err || bgm.autoBlocked;
-    bgm.err = false; bgm.autoBlocked = false; bgm.attemptAuto = false;
+    bgm.err = false; bgm.autoBlocked = false; bgm.attemptAuto = false; bgm.autoMode = false;
+    if (bgm.autoModeTimer && window.clearTimeout) { try { window.clearTimeout(bgm.autoModeTimer); bgm.autoModeTimer = 0; } catch (e2) {} }
     if (bgmEl) bgmEl.removeAttribute('data-err');
     if (bgmYtEl && bgmYtEl.classList) bgmYtEl.classList.remove('is-hot');
     bgmMsg('');
