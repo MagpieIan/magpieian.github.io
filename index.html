@@ -15,9 +15,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /*
-  🕹️ 현현 × 까치 아카이브 (오작) — 오락실 아케이드 캐비닛 테마 (팩맨 미로 + 갤러그)
+  🕹️ 현현 × 까치 아카이브 (오작) — 오락실 아케이드 캐비닛 테마 (팩맨 미로)
   1) 바탕: 깊은 우주 남색(#070814) 위에 네온 보라·사이안 팩맨 미로와 노란 펠릿,
-     아래로 내려오는 갤러그 별 · 괴물 편대 · 전투기 (캔버스 #arcadeBg, prefers-reduced-motion 지원),
+     회랑을 오가는 노란 팩맨과 보라·사이안·노랑 유령, 깜빡이는 파워 펠릿 (캔버스 #arcadeBg, prefers-reduced-motion 지원),
      그 위에 아주 옅은 CRT 스캔라인(.crt)과 네온 모서리 빛.
   2) 색: 현현·고글 LED = 네온 보라(--bot #b46cff / --bot-strong #d8a6ff),
      까치 = 네온 사이안(--cream-who #6af7ff), 오락실 강조 = 노란 펠릿(--star-on #ffe600).
@@ -200,7 +200,7 @@ a { color: inherit; }
 body, body * { font-weight: 400 !important; }
 b, strong { color: var(--text); text-shadow: 0 0 8px var(--glow-strong); }
 
-/* ---------- 아케이드 배경: 캔버스(팩맨 미로 + 갤러그) + CRT 스캔라인 ---------- */
+/* ---------- 아케이드 배경: 캔버스(팩맨 미로) + CRT 스캔라인 ---------- */
 #arcadeBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
 .crt {
   position: fixed; inset: 0; z-index: 70; pointer-events: none;
@@ -1507,7 +1507,7 @@ body.is-locked { overflow: hidden; }
     return out.join('\n');
   }
 
-  /* ---------- 🕹️ 아케이드 배경: 팩맨 미로 + 갤러그 (캔버스, 논리 픽셀 1개 = 3 CSS px) ---------- */
+  /* ---------- 🕹️ 아케이드 배경: 팩맨 미로 (캔버스, 논리 픽셀 1개 = 3 CSS px) ---------- */
   var arcadeRedraw = null;
   function initArcadeBg() {
     var cv = document.getElementById('arcadeBg');
@@ -1538,41 +1538,27 @@ body.is-locked { overflow: hidden; }
         '..#..#....#.'
       ]
     ];
-    var ALIEN_A = ['..#..', '.###.', '#.#.#', '.#.#.'];
-    var ALIEN_B = ['.#.#.', '..#..', '.###.', '#...#'];
-    var SHIP = ['...#...', '...#...', '..###..', '.#####.', '##.#.##'];
 
     var W = 0, H = 0;
     var wallCells = [], edges = [], pellets = [], power = [];
-    var stars = [], ghosts = [], aliens = [];
+    var ghosts = [];
     var pac = { x: -20, y: 0, sp: 5.2 };
-    var ship = { base: 0 };
-    var shot = { y: -100, wait: 1.6 };
     var T = 2.4, last = 0, raf = 0, rz = 0;
     var bgCanvas = null, bgKey = '';
 
     function pal() {
       if (document.documentElement.getAttribute('data-theme') === 'light') {
         return {
-          wallA: 'rgba(124, 42, 232, .26)', wallB: 'rgba(0, 117, 143, .22)', wallGlow: 'rgba(124, 42, 232, .05)', wallFill: 'rgba(124, 42, 232, .03)',
-          pellet: 'rgba(190, 128, 0, .55)', power: '#c48400', pac: '#c98a00',
-          ghosts: ['#7c2ae8', '#00758f', '#b07a00'], eye: '#ffffff', pupil: '#1a1230',
-          starA: 'rgba(92, 50, 180, ', starB: 'rgba(0, 110, 140, ', starW: 'rgba(64, 60, 116, ',
-          alien: '#7c2ae8', alienB: '#00758f', ship: '#00758f', shot: '#00758f'
+          wallA: 'rgba(124, 42, 232, .30)', wallB: 'rgba(0, 117, 143, .25)', wallGlow: 'rgba(124, 42, 232, .06)', wallFill: 'rgba(124, 42, 232, .03)',
+          pellet: 'rgba(190, 128, 0, .60)', power: '#c48400', pac: '#c98a00',
+          ghosts: ['#7c2ae8', '#00758f', '#b07a00'], eye: '#ffffff', pupil: '#1a1230'
         };
       }
       return {
-        wallA: 'rgba(180, 108, 255, .34)', wallB: 'rgba(106, 247, 255, .28)', wallGlow: 'rgba(180, 108, 255, .08)', wallFill: 'rgba(180, 108, 255, .03)',
-        pellet: 'rgba(255, 230, 0, .62)', power: '#ffe600', pac: '#ffe600',
-        ghosts: ['#b46cff', '#6af7ff', '#ffe600'], eye: '#f2f5ff', pupil: '#140626',
-        starA: 'rgba(216, 166, 255, ', starB: 'rgba(106, 247, 255, ', starW: 'rgba(242, 245, 255, ',
-        alien: '#b46cff', alienB: '#6af7ff', ship: '#6af7ff', shot: '#dffaff'
+        wallA: 'rgba(180, 108, 255, .40)', wallB: 'rgba(106, 247, 255, .33)', wallGlow: 'rgba(180, 108, 255, .09)', wallFill: 'rgba(180, 108, 255, .03)',
+        pellet: 'rgba(255, 230, 0, .68)', power: '#ffe600', pac: '#ffe600',
+        ghosts: ['#b46cff', '#6af7ff', '#ffe600'], eye: '#f2f5ff', pupil: '#140626'
       };
-    }
-
-    function rnd(seed) {
-      var s = seed >>> 0;
-      return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
     }
 
     function build() {
@@ -1614,14 +1600,6 @@ body.is-locked { overflow: hidden; }
         }
       }
 
-      // 별: 깊은 우주에서 천천히 아래로
-      stars = [];
-      var r = rnd(20261229);
-      var n = Math.min(150, Math.max(26, Math.round(W * H / 950)));
-      for (var s = 0; s < n; s++) {
-        stars.push({ x: Math.floor(r() * W), y: Math.floor(r() * H), sp: 0.6 + r() * 2.6, ph: r() * 6.28, tw: 0.8 + r() * 2.2, sz: r() < 0.16 ? 2 : 1, c: r() < 0.45 ? 0 : (r() < 0.8 ? 1 : 2) });
-      }
-
       // 팩맨: 아래쪽 회랑을 오른쪽으로 우물우물
       var pr = Math.floor(H * 0.86 / CELL); pr -= pr % 3;
       pac.y = pr * CELL + CELL / 2; pac.x = -20;
@@ -1641,14 +1619,6 @@ body.is-locked { overflow: hidden; }
         { h: true, x: (a1 + b1) / 2, y: g1r * CELL + 4, a: a1, b: b1, sp: 2.0, d: -1, c: 1 },
         { h: false, x: xAt(gc), y: (vr0 + 1) * CELL, a: vr0 * CELL + 4, b: (vr0 + 3) * CELL + 4, sp: 1.8, d: 1, c: 2 }
       ];
-
-      // 갤러그 괴물 편대 (위쪽) + 전투기 (아래)
-      aliens = [];
-      var ax0 = Math.round(W * 0.5) - 27, ay0 = Math.round(H * 0.105);
-      for (var a0 = 0; a0 < 4; a0++) aliens.push({ x: ax0 + a0 * 16, y: ay0, row: 1, ph: a0 * 0.7 });
-      for (var a1 = 0; a1 < 3; a1++) aliens.push({ x: ax0 + 8 + a1 * 16, y: ay0 - 11, row: 0, ph: a1 * 0.9 + 1.3 });
-      ship.base = Math.round(W * 0.5) - 3;
-      shot.y = -100; shot.wait = 1.6;
     }
 
     function drawBg(p) {
@@ -1674,14 +1644,6 @@ body.is-locked { overflow: hidden; }
       bgKey = document.documentElement.getAttribute('data-theme') === 'light' ? 'l' : 'd';
     }
 
-    function px(rows, x, y, color) {
-      ctx.fillStyle = color;
-      for (var r = 0; r < rows.length; r++) {
-        var row = rows[r];
-        for (var c = 0; c < row.length; c++) if (row.charAt(c) === '#') ctx.fillRect(x + c, y + r, 1, 1);
-      }
-    }
-
     function drawGhost(x, y, color, p, sdx, sdy) {
       ctx.fillStyle = color;
       ctx.fillRect(x - 2, y - 3, 5, 1);
@@ -1704,30 +1666,11 @@ body.is-locked { overflow: hidden; }
       ctx.drawImage(bgCanvas, 0, 0);
       var i;
 
-      // 갤러그 별 — 반짝이며 아래로
-      for (i = 0; i < stars.length; i++) {
-        var st = stars[i];
-        if (dt > 0) {
-          st.y += st.sp * dt;
-          if (st.y > H) { st.y = -2; st.x = Math.floor(Math.random() * W); }
-        }
-        var al = 0.20 + 0.55 * (0.5 + 0.5 * Math.sin(T * st.tw + st.ph));
-        ctx.fillStyle = (st.c === 0 ? p.starA : (st.c === 1 ? p.starB : p.starW)) + al.toFixed(3) + ')';
-        ctx.fillRect(st.x, st.y, st.sz, st.sz);
-      }
-
       // 파워 펠릿 — 깜빡임
       ctx.fillStyle = p.power;
       ctx.globalAlpha = 0.45 + 0.5 * (0.5 + 0.5 * Math.sin(T * 3.4));
       for (i = 0; i < power.length; i++) ctx.fillRect(power[i][0], power[i][1], 2, 2);
       ctx.globalAlpha = 1;
-
-      // 갤러그 괴물 편대 — 좌우로 살랑
-      var swx = Math.round(Math.sin(T * 0.45) * 3);
-      for (i = 0; i < aliens.length; i++) {
-        var al0 = aliens[i];
-        px(al0.row ? ALIEN_A : ALIEN_B, al0.x + swx, al0.y + Math.round(Math.sin(T * 0.9 + al0.ph)), al0.row ? p.alien : p.alienB);
-      }
 
       // 유령 — 회랑을 왕복
       for (i = 0; i < ghosts.length; i++) {
@@ -1753,18 +1696,6 @@ body.is-locked { overflow: hidden; }
       ctx.arc(pac.x, pac.y, 3.8, m, Math.PI * 2 - m);
       ctx.closePath();
       ctx.fill();
-
-      // 갤러그 전투기 + 한 발씩 올라가는 총알
-      var sx = ship.base + Math.round(Math.sin(T * 0.55) * 10), sy = H - 17;
-      if (Math.sin(T * 22) > 0) { ctx.fillStyle = p.power; ctx.fillRect(sx + 3, sy + 5, 1, 2); }
-      px(SHIP, sx, sy, p.ship);
-      if (shot.wait > 0) { if (dt > 0) shot.wait -= dt; }
-      else {
-        if (dt > 0) shot.y -= 26 * dt;
-        ctx.fillStyle = p.shot;
-        ctx.fillRect(sx + 3, Math.round(shot.y), 1, 2);
-        if (shot.y < -4) { shot.y = sy; shot.wait = 1.8; }
-      }
     }
 
     function frame(now) {
